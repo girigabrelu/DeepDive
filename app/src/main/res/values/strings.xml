@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">DeepDive</string>
+    <string name="app_subtitle">Autonomous Voice Agent</string>
+    <string name="accessibility_service_description">DeepDive uses Android Accessibility to observe visible interface controls and perform supported actions (such as clicking buttons, entering text, scrolling, and navigating) when you give a voice command. It does not bypass Android security restrictions or run hidden actions.</string>
+</resources>

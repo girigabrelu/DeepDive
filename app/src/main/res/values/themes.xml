@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DeepDive" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/deep_navy</item>
+        <item name="android:statusBarColor">@color/deep_navy</item>
+        <item name="android:navigationBarColor">@color/deep_navy_nav</item>
+    </style>
+
+    <color name="deep_navy">#171A24</color>
+    <color name="deep_navy_nav">#1B1F2B</color>
+</resources>

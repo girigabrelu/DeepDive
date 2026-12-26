@@ -1,0 +1,22 @@
+# Ignore everything in home directory except the Android project
+/*
+!/.gitignore
+!/app/
+!/gradle/
+!/build.gradle.kts
+!/settings.gradle.kts
+!/gradle.properties
+
+# Android / Gradle build outputs
+**/build/
+**/.gradle/
+**/.cxx/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+*.apk
+*.aab
+*.keystore
+*.jks
