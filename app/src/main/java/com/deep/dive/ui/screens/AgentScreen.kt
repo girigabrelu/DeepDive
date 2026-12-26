@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -138,7 +139,7 @@ fun AgentScreen(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Personalized header: DeepDive / Autonomous Agent / Good morning, {username}
+        // Personalized header: DeepDive / Autonomous Agent / greeting + animated mascot logo beside it
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -146,11 +147,6 @@ fun AgentScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(id = com.deep.dive.R.drawable.deepdive_logo),
-                contentDescription = "DeepDive logo",
-                modifier = Modifier.size(44.dp)
-            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -158,19 +154,26 @@ fun AgentScreen(
                 Text(
                     text = "DeepDive",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    maxLines = 1
                 )
                 Text(
                     text = "Autonomous Agent",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = SoftTeal
+                    color = SoftTeal,
+                    maxLines = 1
                 )
                 Text(
                     text = greeting,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
+            com.deep.dive.ui.components.Mascot(
+                modifier = Modifier.width(64.dp)
+            )
         }
 
         // Active AI Provider indicator
