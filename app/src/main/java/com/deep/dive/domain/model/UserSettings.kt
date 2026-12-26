@@ -20,8 +20,10 @@ enum class SpeechLanguage(val tag: String, val displayName: String) {
 /**
  * Persistent user configuration for voice, AI providers, overlay, and agent behavior.
  * API keys are stored separately inside Android Keystore-backed encrypted storage.
+ * [username] is stored locally only and never sent to any external AI provider.
  */
 data class UserSettings(
+    val username: String = "",
     val activeProvider: AIProviderType = AIProviderType.GROQ,
     val groqModel: String = "openai/gpt-oss-120b",
     val geminiModel: String = "gemini-2.0-flash",

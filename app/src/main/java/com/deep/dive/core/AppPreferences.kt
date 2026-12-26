@@ -24,10 +24,12 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
 /**
  * Manages non-secret persistent user preferences backed by Jetpack DataStore.
  * API keys are intentionally NOT stored here; use [com.deep.dive.ai.SecureKeyStore].
+ * The display username is stored locally only and never sent to external services.
  */
 class AppPreferences(private val context: Context) {
 
     private object Keys {
+        val USERNAME = stringPreferencesKey("username")
         val ACTIVE_PROVIDER = stringPreferencesKey("active_provider")
         val GROQ_MODEL = stringPreferencesKey("groq_model")
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
@@ -58,6 +60,7 @@ class AppPreferences(private val context: Context) {
                 ?: SpeechLanguage.ENGLISH_INDIA
 
             UserSettings(
+                username = prefs[Keys.USERNAME].orEmpty().trim().take(MAX_USERNAME_LENGTH),
                 activeProvider = provider,
                 groqModel = prefs[Keys.GROQ_MODEL]?.takeIf { it.isNotBlank() } ?: "openai/gpt-oss-120b",
                 geminiModel = prefs[Keys.GEMINI_MODEL]?.takeIf { it.isNotBlank() } ?: "gemini-2.0-flash",
@@ -70,6 +73,11 @@ class AppPreferences(private val context: Context) {
                 floatingOverlayEnabled = prefs[Keys.FLOATING_OVERLAY_ENABLED] ?: true
             )
         }
+
+    suspend fun setUsername(name: String) {
+        val cleaned = name.trim().take(MAX_USERNAME_LENGTH)
+        context.dataStore.edit { it[Keys.USERNAME] = cleaned }
+    }
 
     suspend fun setActiveProvider(provider: AIProviderType) {
         context.dataStore.edit { it[Keys.ACTIVE_PROVIDER] = provider.name }
@@ -109,5 +117,9 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setFloatingOverlayEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.FLOATING_OVERLAY_ENABLED] = enabled }
+    }
+
+    companion object {
+        const val MAX_USERNAME_LENGTH = 30
     }
 }

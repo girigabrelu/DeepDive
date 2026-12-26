@@ -69,6 +69,7 @@ fun AgentScreen(
     state: AgentSessionSnapshot,
     settings: UserSettings,
     permissions: PermissionStatusSnapshot,
+    localHour: Int,
     onStartAgent: () -> Unit,
     onRestartListening: () -> Unit,
     onTurnOffAgent: () -> Unit,
@@ -80,6 +81,7 @@ fun AgentScreen(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
+    val greeting = com.deep.dive.core.GreetingHelper.formatGreeting(settings.username, localHour)
 
     val activeModel = when (settings.activeProvider) {
         AIProviderType.GROQ -> settings.groqModel
@@ -136,21 +138,39 @@ fun AgentScreen(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Personalized header: DeepDive / Autonomous Agent / Good morning, {username}
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(id = com.deep.dive.R.drawable.deepdive_logo),
                 contentDescription = "DeepDive logo",
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(44.dp)
             )
-            ScreenHeader(
-                title = "DeepDive",
-                subtitle = "Autonomous Voice Agent",
-                modifier = Modifier.weight(1f)
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "DeepDive",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = TextPrimary
+                )
+                Text(
+                    text = "Autonomous Agent",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SoftTeal
+                )
+                Text(
+                    text = greeting,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextSecondary
+                )
+            }
         }
 
         // Active AI Provider indicator
@@ -404,6 +424,7 @@ fun AgentScreen(
                     onClick = onStartAgent,
                     enabled = !state.isSessionActive,
                     shape = RoundedCornerShape(14.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SoftTeal,
                         contentColor = DeepNavyBg,
@@ -420,17 +441,22 @@ fun AgentScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Start Agent")
+                    Text(
+                        text = "Start Agent",
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
 
                 OutlinedButton(
                     onClick = onTurnOffAgent,
                     enabled = state.isSessionActive || state.agentState != AgentState.OFF,
                     shape = RoundedCornerShape(14.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
                     border = BorderStroke(
                         1.dp,
                         if (state.isSessionActive || state.agentState != AgentState.OFF) {
-                            StatusError.copy(alpha = 0.65f)
+                            StatusError.copy(alpha = 0.6f)
                         } else {
                             NavyBorder
                         }
@@ -449,7 +475,11 @@ fun AgentScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Turn Off Agent")
+                    Text(
+                        text = "Turn Off",
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
             }
 

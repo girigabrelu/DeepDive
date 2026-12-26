@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
  * recompositions, tab navigation, provider switching, Save, Test, or async responses.
  */
 data class ProviderFormState(
+    val usernameInput: String = "",
     val groqKeyInput: String = "",
     val groqModelInput: String = "openai/gpt-oss-120b",
     val geminiKeyInput: String = "",
@@ -32,7 +33,8 @@ data class ProviderFormState(
 )
 
 /**
- * ViewModel backing the Settings screen: AI providers, encrypted keys, voice, agent, permissions.
+ * ViewModel backing the Settings screen: AI providers, encrypted keys, voice, agent, permissions,
+ * and local-only display name.
  */
 class SettingsViewModel(
     private val preferences: AppPreferences,
@@ -48,6 +50,9 @@ class SettingsViewModel(
             initialValue = UserSettings()
         )
 
+    private val _isHydrated = MutableStateFlow(false)
+    val isHydrated: StateFlow<Boolean> = _isHydrated.asStateFlow()
+
     /** Shared single source of truth observed by both Settings and the agent. */
     val providerStatuses: StateFlow<Map<AIProviderType, ProviderStatusSnapshot>> =
         aiProviderManager.providerStatuses
@@ -56,16 +61,31 @@ class SettingsViewModel(
     val formState: StateFlow<ProviderFormState> = _formState.asStateFlow()
 
     init {
-        // Hydrate persisted model IDs once so async DataStore emissions never clobber user typing
+        // Hydrate persisted values once so async DataStore emissions never clobber user typing
         viewModelScope.launch {
             val saved = preferences.settingsFlow.first()
             _formState.update { current ->
                 current.copy(
+                    usernameInput = saved.username,
                     groqModelInput = saved.groqModel,
                     geminiModelInput = saved.geminiModel
                 )
             }
+            _isHydrated.value = true
         }
+    }
+
+    fun updateUsernameInput(value: String) {
+        if (value.length <= AppPreferences.MAX_USERNAME_LENGTH) {
+            _formState.update { it.copy(usernameInput = value) }
+        }
+    }
+
+    fun saveUsername(name: String) {
+        val cleaned = name.trim().take(AppPreferences.MAX_USERNAME_LENGTH)
+        if (cleaned.isEmpty()) return
+        _formState.update { it.copy(usernameInput = cleaned) }
+        viewModelScope.launch { preferences.setUsername(cleaned) }
     }
 
     fun updateGroqKeyInput(value: String) {

@@ -11,11 +11,13 @@ import androidx.core.content.ContextCompat
 import com.deep.dive.accessibility.DeepDiveAccessibilityService
 
 /**
- * Snapshot of all permissions required by DEEP-DIVE V1.
+ * Snapshot of all permissions required by DeepDive.
+ * Separates [accessibilityEnabled] (system setting) from [accessibilityConnected] (live service binding).
  */
 data class PermissionStatusSnapshot(
     val microphoneGranted: Boolean = false,
     val accessibilityEnabled: Boolean = false,
+    val accessibilityConnected: Boolean = false,
     val overlayGranted: Boolean = false,
     val notificationGranted: Boolean = true,
     val foregroundAgentActive: Boolean = false
@@ -29,7 +31,9 @@ object PermissionHelper {
             Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
 
-        val accessibility = DeepDiveAccessibilityService.isEnabledInSettings(context)
+        val accessibilityEnabled = DeepDiveAccessibilityService.isEnabledInSettings(context)
+        val accessibilityConnected = DeepDiveAccessibilityService.isConnected.value &&
+            DeepDiveAccessibilityService.activeInstance != null
         val overlay = Settings.canDrawOverlays(context)
         val notifications = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
@@ -42,7 +46,8 @@ object PermissionHelper {
 
         return PermissionStatusSnapshot(
             microphoneGranted = mic,
-            accessibilityEnabled = accessibility,
+            accessibilityEnabled = accessibilityEnabled,
+            accessibilityConnected = accessibilityConnected,
             overlayGranted = overlay,
             notificationGranted = notifications,
             foregroundAgentActive = foregroundAgentActive
@@ -66,13 +71,10 @@ object PermissionHelper {
         context.startActivity(intent)
     }
 
-    fun openAppDetailsSettings(context: Context) {
-        val intent = Intent(
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.parse("package:${context.packageName}")
-        ).apply {
+    fun openExternalUrl(context: Context, url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(intent)
+        runCatching { context.startActivity(intent) }
     }
 }
