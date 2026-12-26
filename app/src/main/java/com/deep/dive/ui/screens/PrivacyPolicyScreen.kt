@@ -2,14 +2,14 @@ package com.deep.dive.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -19,102 +19,144 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.deep.dive.ui.components.SectionCard
+import com.deep.dive.ui.theme.SoftBlue
+import com.deep.dive.ui.theme.SoftBlueDim
 import com.deep.dive.ui.theme.SoftTeal
 import com.deep.dive.ui.theme.TextMuted
 import com.deep.dive.ui.theme.TextPrimary
 import com.deep.dive.ui.theme.TextSecondary
 
 /**
- * Transparent Privacy Policy matching DeepDive's actual implementation.
+ * Transparent Privacy Policy matching DeepDive's actual V1.0.3 implementation.
+ * Uses LazyColumn for smooth offline scrolling.
  */
 @Composable
 fun PrivacyPolicyScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberScrollState()
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back to Settings",
-                    tint = TextPrimary
-                )
+        item(key = "header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back to Settings",
+                        tint = TextPrimary
+                    )
+                }
+                Column {
+                    Text(
+                        text = "Privacy Policy — DeepDive",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "Version 1.0.3 · Last Updated: December 26, 2026",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                }
             }
-            Column {
+        }
+
+        item(key = "dev_notice") {
+            SectionCard(
+                containerColor = SoftBlueDim.copy(alpha = 0.5f),
+                borderColor = SoftBlue.copy(alpha = 0.35f)
+            ) {
                 Text(
-                    text = "Privacy Policy — DeepDive",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    text = "ACTIVE DEVELOPMENT NOTICE",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftBlue
                 )
                 Text(
-                    text = "Last Updated: December 26, 2026",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextMuted
+                    text = "DeepDive is currently under active development. We continuously work to improve reliability, security, and user experience. If you encounter an issue or unexpected behavior, please report it through the Report a Problem option. Your feedback helps us improve DeepDive.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextPrimary
                 )
             }
         }
 
-        PolicySection(
-            title = "1. Information We Collect",
-            body = "DeepDive does not require user registration and does not ask for your email address, phone number, date of birth, government identification, or account passwords.\n\nThe display name entered during first-time setup is stored locally on your device. When you use third-party AI providers or speech services, the information needed to fulfill your request is processed by those services."
-        )
+        item(key = "sec_1") {
+            PolicySection(
+                title = "1. No Tracking or Account Required",
+                body = "DeepDive does not operate its own user-data collection or advertising analytics system. It does not require registration or ask for your email address, phone number, date of birth, government ID, or account passwords."
+            )
+        }
 
-        PolicySection(
-            title = "2. AI Providers and Third-Party Processing",
-            body = "DeepDive allows you to configure your own AI provider credentials, such as Groq or Google Gemini.\n\nWhen you select an external AI provider and submit a command:\n• The command text may be sent to the selected provider for processing.\n• Relevant screen text or accessibility observations may be sent when needed for the requested task.\n• The selected provider processes the request under its own privacy policy and terms.\n• DeepDive does not control the provider's independent data-retention or processing practices."
-        )
+        item(key = "sec_2") {
+            PolicySection(
+                title = "2. What Stays On-Device",
+                body = "• Your display name is stored locally in DataStore and used only for personalized greetings.\n• Your app settings and model preferences are stored locally in DataStore.\n• API keys are stored locally using Android Keystore-backed AES-GCM encryption.\n• Command history (commands, responses, timestamps, and result statuses) is stored locally in an on-device Room database."
+            )
+        }
 
-        PolicySection(
-            title = "3. API Keys",
-            body = "API keys are supplied directly by you and stored using Android Keystore-backed AES-GCM encrypted storage. Keys are not hardcoded, are never logged, are not displayed in full in the UI, and are only sent to authenticate requests to your configured provider.\n\nClient-side encrypted key storage does not provide the same protection as a dedicated backend proxy."
-        )
+        item(key = "sec_3") {
+            PolicySection(
+                title = "3. What May Be Sent Externally",
+                body = "Because DeepDive connects to cloud AI providers you configure (such as Groq or Google Gemini), not all information stays on-device.\n\nWhen you submit a command:\n• Your command text and relevant prompts are sent to your selected AI provider.\n• Relevant visible screen text or accessibility observations may be included when needed to plan the requested action.\n• Those providers process requests under their own privacy policies and terms. DeepDive does not control their data-retention or processing practices."
+            )
+        }
 
-        PolicySection(
-            title = "4. Microphone and Voice",
-            body = "DeepDive uses microphone access solely for voice commands while the agent is active. Speech recognition uses Android's installed speech recognition service, which may process audio using an online service depending on your device configuration and selected language."
-        )
+        item(key = "sec_4") {
+            PolicySection(
+                title = "4. API Keys",
+                body = "API keys are supplied by you, encrypted on-device with Android Keystore, never hardcoded, never logged, and never sent to unrelated services. Client-side encrypted storage does not provide the same protection as a dedicated backend proxy."
+            )
+        }
 
-        PolicySection(
-            title = "5. Accessibility Permission",
-            body = "Accessibility access is used only to support user-requested interactions with other apps. Depending on the requested task, DeepDive may inspect visible screen content and interact with supported UI elements.\n\nRelevant screen observations may be sent to your selected AI provider when needed for action planning."
-        )
+        item(key = "sec_5") {
+            PolicySection(
+                title = "5. Microphone and Speech Recognition",
+                body = "Microphone access is used only for voice commands while the agent is active. Voice input is processed using Android's configured speech-recognition service, which may transmit audio online depending on your device settings and selected language."
+            )
+        }
 
-        PolicySection(
-            title = "6. Local Storage",
-            body = "• Your display name is stored locally in app preferences (DataStore).\n• Settings and preferences are stored locally in DataStore.\n• API keys are stored locally using Android Keystore-backed encrypted storage.\n• Command history (commands, responses, timestamps, and statuses) is stored locally in an on-device Room database and can be cleared from History or Settings."
-        )
+        item(key = "sec_6") {
+            PolicySection(
+                title = "6. Accessibility Permission",
+                body = "When enabled by you, Accessibility access is used only to observe visible UI elements and perform user-requested interactions with other apps. Relevant screen observations may be sent to your chosen AI provider when needed for task planning."
+            )
+        }
 
-        PolicySection(
-            title = "7. Data Sharing",
-            body = "DeepDive does not operate its own user-data collection or advertising analytics system.\n\nInformation required for an AI request is shared with the provider you select. Android system services (such as speech recognition and text-to-speech) may process information according to their own policies."
-        )
+        item(key = "sec_7") {
+            PolicySection(
+                title = "7. Managing & Deleting Your Data",
+                body = "You can delete saved API keys directly from Settings → AI Providers, clear local command history from History or Settings → Agent Preferences, change your display name in Settings → Display Name, revoke permissions in Android Settings, or clear app data in Android Settings to remove all locally stored information."
+            )
+        }
 
-        PolicySection(
-            title = "8. User Control",
-            body = "You can:\n• Change your display name in Settings.\n• Update or delete your configured API keys.\n• Switch between configured AI providers.\n• Clear saved command history.\n• Disable microphone permission in Android Settings.\n• Disable Accessibility permission in Android Settings.\n• Clear app data in Android Settings to remove all locally stored information."
-        )
+        item(key = "sec_8") {
+            PolicySection(
+                title = "8. Developer",
+                body = "DeepDive · Autonomous Voice Agent\nDeveloped by Glorzen Dev\n\nLast Updated: December 26, 2026"
+            )
+        }
 
-        PolicySection(
-            title = "9. Contact and Developer",
-            body = "DeepDive\nDeveloped by Glorzen Dev\n\nLast Updated: December 26, 2026"
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
+        item(key = "footer") {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Developed by Glorzen Dev",
+                style = MaterialTheme.typography.labelSmall,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            )
+        }
     }
 }
 

@@ -246,6 +246,7 @@ class MainActivity : ComponentActivity() {
                                 onTestConnection = { provider -> settingsViewModel.testConnection(provider) },
                                 onOpenSetupGuide = { navController.navigate(ROUTE_SETUP_GUIDE) },
                                 onOpenPrivacyPolicy = { navController.navigate(ROUTE_PRIVACY_POLICY) },
+                                onReportProblem = { openGitHubIssueReport() },
                                 onRequestMicPermission = { requestMicPermissionOnly() },
                                 onOpenAccessibilitySettings = {
                                     PermissionHelper.openAccessibilitySettings(this@MainActivity)
@@ -342,8 +343,25 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openGitHubIssueReport() {
+        val title = java.net.URLEncoder.encode("[Bug] Issue in DeepDive v${BuildConfig.VERSION_NAME}", "UTF-8")
+        val bodyText = buildString {
+            appendLine("## Environment")
+            appendLine("- App Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("- Android Version: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+            appendLine("- Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+            appendLine()
+            appendLine("## Problem Description")
+            appendLine("Please describe what happened and steps to reproduce. Do NOT include API keys or private data.")
+        }
+        val body = java.net.URLEncoder.encode(bodyText, "UTF-8")
+        val url = "$GITHUB_ISSUES_NEW_URL?title=$title&body=$body"
+        PermissionHelper.openExternalUrl(this, url)
+    }
+
     companion object {
         private const val ROUTE_SETUP_GUIDE = "setup_guide"
         private const val ROUTE_PRIVACY_POLICY = "privacy_policy"
+        private const val GITHUB_ISSUES_NEW_URL = "https://github.com/girigabrelu/DeepDive/issues/new"
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,11 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.deep.dive.BuildConfig
 import com.deep.dive.agent.AgentSessionSnapshot
 import com.deep.dive.ai.ProviderConnectionState
 import com.deep.dive.ai.ProviderStatusSnapshot
@@ -82,15 +84,18 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val VerificationDateFormatter = SimpleDateFormat("MMM d · HH:mm", Locale.getDefault())
+
 /**
- * Organized Settings screen with sections:
- * 1. AI Providers
- * 2. Setup Guide
- * 3. Privacy Policy
- * 4. Permissions
- * 5. Voice Preferences
- * 6. Agent Preferences
- * 7. Display Name
+ * High-performance LazyColumn Settings screen organized into exact sections:
+ * A. AI PROVIDERS
+ * B. SETUP GUIDE
+ * C. PERMISSIONS
+ * D. VOICE PREFERENCES
+ * E. AGENT PREFERENCES
+ * F. DISPLAY NAME
+ * G. SUPPORT & FEEDBACK
+ * H. ABOUT DEEPDIVE
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -112,6 +117,7 @@ fun SettingsScreen(
     onTestConnection: (AIProviderType) -> Unit,
     onOpenSetupGuide: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onReportProblem: () -> Unit,
     onRequestMicPermission: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenOverlaySettings: () -> Unit,
@@ -126,7 +132,6 @@ fun SettingsScreen(
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberScrollState()
     var showClearDialog by remember { mutableStateOf(false) }
 
     val groqStatus = providerStatuses[AIProviderType.GROQ]
@@ -144,433 +149,490 @@ fun SettingsScreen(
         )
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        ScreenHeader(
-            title = "SETTINGS",
-            subtitle = "AI Providers, Guides & Preferences"
-        )
+        item(key = "header") {
+            ScreenHeader(
+                title = "Settings",
+                subtitle = "AI Providers, Permissions & Preferences"
+            )
+        }
 
-        // 1. AI PROVIDERS
-        SectionCard {
-            Text(
-                text = "AI PROVIDERS",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-            Text(
-                text = "ACTIVE AI PROVIDER",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted
-            )
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                AIProviderType.entries.forEach { provider ->
-                    val selected = settings.activeProvider == provider
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onActiveProviderChange(provider) },
-                        label = { Text(provider.displayName, maxLines = 1, softWrap = false) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = SoftTealDim,
-                            selectedLabelColor = SoftMint,
-                            labelColor = TextSecondary
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
+        // A. AI PROVIDERS
+        item(key = "ai_providers") {
+            SectionCard {
+                Text(
+                    text = "AI PROVIDERS",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                Text(
+                    text = "ACTIVE PROVIDER",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    AIProviderType.entries.forEach { provider ->
+                        val selected = settings.activeProvider == provider
+                        FilterChip(
                             selected = selected,
-                            borderColor = NavyBorder,
-                            selectedBorderColor = SoftTeal.copy(alpha = 0.5f)
+                            onClick = { onActiveProviderChange(provider) },
+                            label = { Text(provider.displayName, maxLines = 1, softWrap = false) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = SoftTealDim,
+                                selectedLabelColor = SoftMint,
+                                labelColor = TextSecondary
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = selected,
+                                borderColor = NavyBorder,
+                                selectedBorderColor = SoftTeal.copy(alpha = 0.5f)
+                            )
                         )
-                    )
+                    }
                 }
-            }
 
-            Text(
-                text = "API keys are encrypted with Android Keystore and never logged. Client-side key storage is not equivalent to a dedicated backend proxy.",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted
-            )
+                Text(
+                    text = "API keys are encrypted with Android Keystore and never logged.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted
+                )
 
-            HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 4.dp))
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 4.dp))
 
-            ProviderConfigBlock(
-                title = "Groq",
-                status = groqStatus,
-                keyInput = formState.groqKeyInput,
-                onKeyInputChange = onGroqKeyInputChange,
-                modelInput = formState.groqModelInput,
-                onModelInputChange = onGroqModelInputChange,
-                onSaveKey = { onSaveApiKey(AIProviderType.GROQ) },
-                onDeleteKey = { onDeleteApiKey(AIProviderType.GROQ) },
-                onTest = { onTestConnection(AIProviderType.GROQ) }
-            )
+                ProviderConfigBlock(
+                    title = "Groq",
+                    status = groqStatus,
+                    keyInput = formState.groqKeyInput,
+                    onKeyInputChange = onGroqKeyInputChange,
+                    modelInput = formState.groqModelInput,
+                    onModelInputChange = onGroqModelInputChange,
+                    onSaveKey = { onSaveApiKey(AIProviderType.GROQ) },
+                    onDeleteKey = { onDeleteApiKey(AIProviderType.GROQ) },
+                    onTest = { onTestConnection(AIProviderType.GROQ) }
+                )
 
-            HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 6.dp))
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 6.dp))
 
-            ProviderConfigBlock(
-                title = "Gemini",
-                status = geminiStatus,
-                keyInput = formState.geminiKeyInput,
-                onKeyInputChange = onGeminiKeyInputChange,
-                modelInput = formState.geminiModelInput,
-                onModelInputChange = onGeminiModelInputChange,
-                onSaveKey = { onSaveApiKey(AIProviderType.GEMINI) },
-                onDeleteKey = { onDeleteApiKey(AIProviderType.GEMINI) },
-                onTest = { onTestConnection(AIProviderType.GEMINI) }
-            )
-        }
-
-        // 2. SETUP GUIDE
-        SectionCard {
-            Text(
-                text = "SETUP GUIDE",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-            Text(
-                text = "Step-by-step instructions for getting your own Groq or Google Gemini API key.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-            OutlinedButton(
-                onClick = onOpenSetupGuide,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, SoftBlue.copy(alpha = 0.45f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftBlue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-            ) {
-                Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.size(8.dp))
-                Text("Open Setup Guide", maxLines = 1, softWrap = false)
-            }
-        }
-
-        // 3. PRIVACY POLICY
-        SectionCard {
-            Text(
-                text = "PRIVACY POLICY",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-            Text(
-                text = "Review how DeepDive handles your display name, AI requests, API keys, voice input, Accessibility access, and local storage.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-            OutlinedButton(
-                onClick = onOpenPrivacyPolicy,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, SoftBlue.copy(alpha = 0.45f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftBlue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-            ) {
-                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.size(8.dp))
-                Text("View Privacy Policy", maxLines = 1, softWrap = false)
-            }
-        }
-
-        // 4. PERMISSIONS
-        SectionCard {
-            Text(
-                text = "PERMISSIONS",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-            PermissionRow(
-                label = "Microphone",
-                enabled = permissions.microphoneGranted,
-                enabledText = "Enabled",
-                disabledText = "Disabled",
-                actionLabel = "Grant",
-                onAction = onRequestMicPermission
-            )
-            HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
-            val accessibilityStatusText = when {
-                permissions.accessibilityEnabled && permissions.accessibilityConnected -> "Enabled · Connected"
-                permissions.accessibilityEnabled -> "Enabled · Disconnected"
-                else -> "Disabled"
-            }
-            PermissionRow(
-                label = "Accessibility",
-                enabled = permissions.accessibilityEnabled && permissions.accessibilityConnected,
-                enabledText = accessibilityStatusText,
-                disabledText = accessibilityStatusText,
-                actionLabel = "Set Up",
-                onAction = onOpenAccessibilitySettings
-            )
-            HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
-            PermissionRow(
-                label = "Floating overlay",
-                enabled = permissions.overlayGranted,
-                enabledText = "Enabled",
-                disabledText = "Disabled",
-                actionLabel = "Allow",
-                onAction = onOpenOverlaySettings
-            )
-            HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Foreground agent", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-                StatusPill(
-                    label = if (permissions.foregroundAgentActive) "Active" else "Inactive",
-                    accentColor = if (permissions.foregroundAgentActive) SoftMint else TextMuted,
-                    containerColor = if (permissions.foregroundAgentActive) SoftMintDim else NavyCardElevated
+                ProviderConfigBlock(
+                    title = "Gemini",
+                    status = geminiStatus,
+                    keyInput = formState.geminiKeyInput,
+                    onKeyInputChange = onGeminiKeyInputChange,
+                    modelInput = formState.geminiModelInput,
+                    onModelInputChange = onGeminiModelInputChange,
+                    onSaveKey = { onSaveApiKey(AIProviderType.GEMINI) },
+                    onDeleteKey = { onDeleteApiKey(AIProviderType.GEMINI) },
+                    onTest = { onTestConnection(AIProviderType.GEMINI) }
                 )
             }
         }
 
-        // 5. VOICE PREFERENCES
-        SectionCard {
-            Text(
-                text = "VOICE PREFERENCES",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-            Text(
-                text = "Speech Language",
-                style = MaterialTheme.typography.bodyLarge,
-                color = TextPrimary
-            )
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                SpeechLanguage.entries.forEach { lang ->
-                    val selected = settings.speechLanguage == lang
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSpeechLanguageChange(lang) },
-                        label = {
-                            Text(
-                                text = lang.displayName,
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = SoftBlueDim,
-                            selectedLabelColor = SoftBlue,
-                            labelColor = TextSecondary
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
+        // B. SETUP GUIDE
+        item(key = "setup_guide") {
+            SectionCard {
+                Text(
+                    text = "SETUP GUIDE",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                Text(
+                    text = "Beginner-friendly steps to get your own Groq or Google Gemini API key and configure DeepDive.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+                OutlinedButton(
+                    onClick = onOpenSetupGuide,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, SoftBlue.copy(alpha = 0.45f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftBlue),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.size(8.dp))
+                    Text("Open Setup Guide", maxLines = 1, softWrap = false)
+                }
+            }
+        }
+
+        // C. PERMISSIONS
+        item(key = "permissions") {
+            SectionCard {
+                Text(
+                    text = "PERMISSIONS",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                PermissionRow(
+                    label = "Microphone",
+                    enabled = permissions.microphoneGranted,
+                    statusText = if (permissions.microphoneGranted) "Enabled" else "Disabled",
+                    actionLabel = "Grant",
+                    onAction = onRequestMicPermission
+                )
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
+
+                val accessibilityReady = permissions.accessibilityEnabled && permissions.accessibilityConnected
+                val accessibilityStatusText = when {
+                    accessibilityReady -> "Enabled · Connected"
+                    permissions.accessibilityEnabled -> "Enabled · Disconnected"
+                    else -> "Disabled"
+                }
+                PermissionRow(
+                    label = "Accessibility Service",
+                    enabled = accessibilityReady,
+                    statusText = accessibilityStatusText,
+                    actionLabel = "Open Accessibility Settings",
+                    onAction = onOpenAccessibilitySettings
+                )
+                if (!permissions.accessibilityEnabled) {
+                    Text(
+                        text = "Accessibility permission is currently disabled. Enable it to allow DeepDive to interact with apps.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = StatusError
+                    )
+                }
+
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
+                PermissionRow(
+                    label = "Floating Overlay",
+                    enabled = permissions.overlayGranted,
+                    statusText = if (permissions.overlayGranted) "Enabled" else "Disabled",
+                    actionLabel = "Allow",
+                    onAction = onOpenOverlaySettings
+                )
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Foreground Agent", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+                    StatusPill(
+                        label = if (permissions.foregroundAgentActive) "Active" else "Inactive",
+                        accentColor = if (permissions.foregroundAgentActive) SoftMint else TextMuted,
+                        containerColor = if (permissions.foregroundAgentActive) SoftMintDim else NavyCardElevated
+                    )
+                }
+            }
+        }
+
+        // D. VOICE PREFERENCES
+        item(key = "voice_preferences") {
+            SectionCard {
+                Text(
+                    text = "VOICE PREFERENCES",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                Text(
+                    text = "Speech Language",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = TextPrimary
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    SpeechLanguage.entries.forEach { lang ->
+                        val selected = settings.speechLanguage == lang
+                        FilterChip(
                             selected = selected,
-                            borderColor = NavyBorder,
-                            selectedBorderColor = SoftBlue.copy(alpha = 0.5f)
+                            onClick = { onSpeechLanguageChange(lang) },
+                            label = {
+                                Text(
+                                    text = lang.displayName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = SoftBlueDim,
+                                selectedLabelColor = SoftBlue,
+                                labelColor = TextSecondary
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = selected,
+                                borderColor = NavyBorder,
+                                selectedBorderColor = SoftBlue.copy(alpha = 0.5f)
+                            )
+                        )
+                    }
+                }
+
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 4.dp))
+
+                SettingsSwitchRow(
+                    title = "Voice Feedback",
+                    subtitle = "Speak DeepDive responses aloud using Text-to-Speech",
+                    checked = settings.voiceFeedbackEnabled,
+                    onCheckedChange = {
+                        onVoiceFeedbackChange(it)
+                        onTtsEnabledChange(it)
+                    }
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Speech Rate", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+                        Text(
+                            text = String.format(Locale.getDefault(), "%.2fx", settings.speechRate),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SoftTeal
+                        )
+                    }
+                    Slider(
+                        value = settings.speechRate,
+                        onValueChange = onSpeechRateChange,
+                        valueRange = 0.5f..2.0f,
+                        enabled = settings.voiceFeedbackEnabled,
+                        colors = SliderDefaults.colors(
+                            thumbColor = SoftTeal,
+                            activeTrackColor = SoftTeal,
+                            inactiveTrackColor = NavyBorder
                         )
                     )
                 }
             }
+        }
 
-            HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 4.dp))
+        // E. AGENT PREFERENCES
+        item(key = "agent_preferences") {
+            SectionCard {
+                Text(
+                    text = "AGENT PREFERENCES",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
 
-            SettingsSwitchRow(
-                title = "Voice Feedback",
-                subtitle = "Speak DeepDive responses aloud using Text-to-Speech",
-                checked = settings.voiceFeedbackEnabled,
-                onCheckedChange = {
-                    onVoiceFeedbackChange(it)
-                    onTtsEnabledChange(it)
-                }
-            )
+                SettingsSwitchRow(
+                    title = "Floating Card",
+                    subtitle = "Show compact top agent card over other apps when active",
+                    checked = settings.floatingOverlayEnabled,
+                    onCheckedChange = onFloatingOverlayChange
+                )
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Speech Rate", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-                    Text(
-                        text = String.format(Locale.getDefault(), "%.2fx", settings.speechRate),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = SoftTeal
-                    )
+                    Button(
+                        onClick = onStartAgent,
+                        enabled = !sessionState.isSessionActive,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SoftTeal,
+                            contentColor = DeepNavyBg,
+                            disabledContainerColor = SoftTealDim,
+                            disabledContentColor = TextMuted
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp)
+                    ) {
+                        Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(4.dp))
+                        Text("Start Agent", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
+                    }
+                    OutlinedButton(
+                        onClick = onTurnOffAgent,
+                        enabled = sessionState.isSessionActive,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            if (sessionState.isSessionActive) StatusError.copy(alpha = 0.55f) else NavyBorder
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = StatusError,
+                            disabledContentColor = TextMuted
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp)
+                    ) {
+                        Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(4.dp))
+                        Text("Turn Off Agent", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
+                    }
                 }
-                Slider(
-                    value = settings.speechRate,
-                    onValueChange = onSpeechRateChange,
-                    valueRange = 0.5f..2.0f,
-                    enabled = settings.voiceFeedbackEnabled,
-                    colors = SliderDefaults.colors(
-                        thumbColor = SoftTeal,
-                        activeTrackColor = SoftTeal,
-                        inactiveTrackColor = NavyBorder
-                    )
-                )
+
+                OutlinedButton(
+                    onClick = onRestartListening,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, NavyBorderStrong),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftBlue),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                ) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.size(6.dp))
+                    Text("Restart Listening", maxLines = 1, softWrap = false)
+                }
+
+                OutlinedButton(
+                    onClick = { showClearDialog = true },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusError),
+                    border = BorderStroke(1.dp, StatusError.copy(alpha = 0.4f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                ) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.size(8.dp))
+                    Text("Clear Command History", maxLines = 1, softWrap = false)
+                }
             }
         }
 
-        // 6. AGENT PREFERENCES
-        SectionCard {
-            Text(
-                text = "AGENT PREFERENCES",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-
-            SettingsSwitchRow(
-                title = "Floating Card",
-                subtitle = "Show compact top agent card over other apps when active",
-                checked = settings.floatingOverlayEnabled,
-                onCheckedChange = onFloatingOverlayChange
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+        // F. DISPLAY NAME
+        item(key = "display_name") {
+            SectionCard {
+                Text(
+                    text = "DISPLAY NAME",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                Text(
+                    text = "Stored locally on this device and used only for personalized greetings. Saved name: ${settings.username.ifBlank { "Not set" }}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+                OutlinedTextField(
+                    value = formState.usernameInput,
+                    onValueChange = onUsernameInputChange,
+                    label = { Text("Display Name") },
+                    singleLine = true,
+                    supportingText = {
+                        Text(
+                            text = "${formState.usernameInput.length}/${AppPreferences.MAX_USERNAME_LENGTH}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMuted
+                        )
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = SoftTeal,
+                        unfocusedBorderColor = NavyBorder,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary,
+                        focusedLabelColor = SoftTeal,
+                        unfocusedLabelColor = TextMuted,
+                        cursorColor = SoftTeal
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Button(
-                    onClick = onStartAgent,
-                    enabled = !sessionState.isSessionActive,
-                    shape = RoundedCornerShape(12.dp),
+                    onClick = onSaveUsername,
+                    enabled = formState.usernameInput.trim().isNotEmpty(),
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SoftTeal,
                         contentColor = DeepNavyBg,
-                        disabledContainerColor = SoftTealDim,
+                        disabledContainerColor = NavyCardElevated,
                         disabledContentColor = TextMuted
                     ),
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .heightIn(min = 44.dp)
                 ) {
-                    Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.size(4.dp))
-                    Text("Start", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
+                    Text("Save Name", maxLines = 1, softWrap = false)
                 }
+            }
+        }
+
+        // G. SUPPORT & FEEDBACK
+        item(key = "support_feedback") {
+            SectionCard {
+                Text(
+                    text = "SUPPORT & FEEDBACK",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                Text(
+                    text = "Found a bug or unexpected behavior? Open a GitHub issue with basic app and device details. API keys and private data are never included.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
                 OutlinedButton(
-                    onClick = onTurnOffAgent,
-                    enabled = sessionState.isSessionActive,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(
-                        1.dp,
-                        if (sessionState.isSessionActive) StatusError.copy(alpha = 0.55f) else NavyBorder
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = StatusError,
-                        disabledContentColor = TextMuted
-                    ),
+                    onClick = onReportProblem,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, SoftBlue.copy(alpha = 0.45f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftBlue),
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .heightIn(min = 44.dp)
                 ) {
-                    Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.size(4.dp))
-                    Text("Turn Off", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
+                    Icon(Icons.Rounded.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.size(8.dp))
+                    Text("Report a Problem", maxLines = 1, softWrap = false)
                 }
             }
+        }
 
-            OutlinedButton(
-                onClick = onRestartListening,
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, NavyBorderStrong),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftBlue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-            ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.size(6.dp))
-                Text("Restart Listening", maxLines = 1, softWrap = false)
-            }
-
-            OutlinedButton(
-                onClick = { showClearDialog = true },
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusError),
-                border = BorderStroke(1.dp, StatusError.copy(alpha = 0.4f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-            ) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(8.dp))
-                Text("Clear Command History", maxLines = 1, softWrap = false)
+        // H. ABOUT DEEPDIVE
+        item(key = "about_deepdive") {
+            SectionCard {
+                Text(
+                    text = "ABOUT DEEPDIVE",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SoftTeal
+                )
+                CompactInfoRow(label = "App Name", value = "DeepDive")
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
+                CompactInfoRow(label = "Version", value = BuildConfig.VERSION_NAME)
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
+                CompactInfoRow(label = "Description", value = "Autonomous Voice Agent")
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 2.dp))
+                CompactInfoRow(label = "Developer", value = "Glorzen Dev")
+                HorizontalDivider(color = NavyBorder, modifier = Modifier.padding(vertical = 4.dp))
+                OutlinedButton(
+                    onClick = onOpenPrivacyPolicy,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, NavyBorderStrong),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 42.dp)
+                ) {
+                    Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.size(8.dp))
+                    Text("Privacy Policy", maxLines = 1, softWrap = false)
+                }
             }
         }
 
-        // 7. DISPLAY NAME
-        SectionCard {
+        item(key = "footer") {
             Text(
-                text = "DISPLAY NAME",
-                style = MaterialTheme.typography.titleSmall,
-                color = SoftTeal
-            )
-            Text(
-                text = "Stored locally on this device for your personalized greeting. Never sent to external services.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-            OutlinedTextField(
-                value = formState.usernameInput,
-                onValueChange = onUsernameInputChange,
-                label = { Text("Your Name") },
-                singleLine = true,
-                supportingText = {
-                    Text(
-                        text = "${formState.usernameInput.length}/${AppPreferences.MAX_USERNAME_LENGTH}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextMuted
-                    )
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = SoftTeal,
-                    unfocusedBorderColor = NavyBorder,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
-                    focusedLabelColor = SoftTeal,
-                    unfocusedLabelColor = TextMuted,
-                    cursorColor = SoftTeal
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Button(
-                onClick = onSaveUsername,
-                enabled = formState.usernameInput.trim().isNotEmpty(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SoftTeal,
-                    contentColor = DeepNavyBg,
-                    disabledContainerColor = NavyCardElevated,
-                    disabledContentColor = TextMuted
-                ),
+                text = "Developed by Glorzen Dev",
+                style = MaterialTheme.typography.labelSmall,
+                color = TextSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-            ) {
-                Text("Save Name", maxLines = 1, softWrap = false)
-            }
+                    .padding(top = 4.dp, bottom = 12.dp),
+                textAlign = TextAlign.Center
+            )
         }
-
-        Text(
-            text = "Developed by Glorzen Dev",
-            style = MaterialTheme.typography.labelSmall,
-            color = TextSecondary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp, bottom = 12.dp),
-            textAlign = TextAlign.Center
-        )
     }
 }
 
@@ -598,8 +660,7 @@ private fun ProviderConfigBlock(
 
     val lastSuccessLabel = remember(status.lastSuccessTimeMs) {
         status.lastSuccessTimeMs?.let { ts ->
-            val formatted = SimpleDateFormat("MMM d · HH:mm", Locale.getDefault()).format(Date(ts))
-            "Last verified: $formatted"
+            "Last verified: ${VerificationDateFormatter.format(Date(ts))}"
         }
     }
 
@@ -713,7 +774,7 @@ private fun ProviderConfigBlock(
                     .heightIn(min = 42.dp)
             ) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.size(6.dp))
+                Spacer(Modifier.size(6.dp))
                 Text("Delete $title Key", maxLines = 1, softWrap = false)
             }
         }
@@ -743,40 +804,62 @@ private fun ProviderConfigBlock(
 private fun PermissionRow(
     label: String,
     enabled: Boolean,
-    enabledText: String,
-    disabledText: String,
+    statusText: String,
     actionLabel: String,
     onAction: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-            Text(
-                text = if (enabled) enabledText else disabledText,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (enabled) SoftMint else StatusError
-            )
-        }
-        OutlinedButton(
-            onClick = onAction,
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, if (enabled) NavyBorder else SoftTeal.copy(alpha = 0.5f)),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = if (enabled) TextSecondary else SoftTeal
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = if (enabled) "Manage" else actionLabel,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                softWrap = false
-            )
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(label, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (enabled) SoftMint else StatusError
+                )
+            }
+            if (actionLabel.length <= 10 || enabled) {
+                OutlinedButton(
+                    onClick = onAction,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, if (enabled) NavyBorder else SoftTeal.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = if (enabled) TextSecondary else SoftTeal
+                    )
+                ) {
+                    Text(
+                        text = if (enabled) "Manage" else actionLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+        if (!enabled && actionLabel.length > 10) {
+            OutlinedButton(
+                onClick = onAction,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, SoftTeal.copy(alpha = 0.5f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = SoftTeal),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = actionLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
     }
 }
@@ -808,5 +891,22 @@ private fun SettingsSwitchRow(
                 uncheckedBorderColor = NavyBorder
             )
         )
+    }
+}
+
+@Composable
+private fun CompactInfoRow(
+    label: String,
+    value: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
     }
 }

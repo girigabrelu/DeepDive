@@ -79,11 +79,14 @@ class FloatingAgentView(
             gravity = Gravity.CENTER_VERTICAL
         }
 
+        val interRegular = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_regular)
+        val interSemiBold = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
+
         val brandText = TextView(context).apply {
             text = "DeepDive"
             setTextColor(Color.parseColor("#E4E3EA"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = interSemiBold ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                 marginEnd = dp(6)
             }
@@ -93,7 +96,7 @@ class FloatingAgentView(
             text = "Listening"
             setTextColor(Color.parseColor("#A9A6C5"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = interSemiBold ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
 
         titleRow.addView(brandText)
@@ -103,6 +106,7 @@ class FloatingAgentView(
             text = "Ready for voice command"
             setTextColor(Color.parseColor("#A9ACBC"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = interRegular
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(2), 0, 0)
@@ -115,7 +119,7 @@ class FloatingAgentView(
             text = "STOP"
             setTextColor(Color.parseColor("#E4E3EA"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = interSemiBold ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             setPadding(dp(12), dp(6), dp(12), dp(6))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -153,6 +157,7 @@ class FloatingAgentView(
         confirmText = TextView(context).apply {
             setTextColor(Color.parseColor("#B8A98C"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = interRegular
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = dp(8)
             }
@@ -162,7 +167,7 @@ class FloatingAgentView(
             text = "CANCEL"
             setTextColor(Color.parseColor("#171A24"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            typeface = interSemiBold ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             setPadding(dp(10), dp(5), dp(10), dp(5))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
