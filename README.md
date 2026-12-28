@@ -1,89 +1,55 @@
+# DeepDive
 
+DeepDive is an Android voice-assistant prototype that turns spoken natural-language requests into supported device actions. It combines AI-provider integrations with Android Accessibility Services; actions depend on the app's current supported-action implementation and the permissions granted by the user.
 
-https://github.com/user-attachments/assets/1f67b4c2-0a48-4126-b398-72745bf981b4
+![DeepDive app preview](https://github.com/user-attachments/assets/1f67b4c2-0a48-4126-b398-72745bf981b4)
 
-DeepDive
+## Features
 
-Your AI-Powered Android Assistant
+- Voice input for natural-language commands.
+- Groq and Google Gemini provider integrations, configured with your own API key.
+- Command planning and validation before supported actions are executed.
+- Android Accessibility Service and floating assistant interface for device interaction.
+- Local command history and app preferences.
 
-DeepDive is an AI-powered Android assistant designed to understand voice commands and help users perform actions on their Android devices using AI and Accessibility Services.
+## Technology
 
-🚀 Overview
+- Kotlin and Android SDK
+- Jetpack Compose and Material 3
+- Android Speech Recognizer and Accessibility Services
+- Groq and Google Gemini APIs
+- Room, DataStore, and Kotlin Coroutines
 
-DeepDive combines voice recognition, AI models, and Android Accessibility Services to create an interactive mobile assistant.
+## Requirements
 
-Users can speak commands, let an AI model understand their intent, and execute supported actions on their device.
+- Android Studio with JDK 17 and Android SDK 35 configured.
+- Android 8.0 (API 26) or newer for a device or emulator.
+- An internet connection and a personal API key for the selected AI provider.
+- User-granted permissions for speech input, accessibility actions, and overlay features as requested by the app.
 
-✨ Key Features
+The project uses Android Gradle Plugin 8.6.1 and does not currently include a Gradle Wrapper. Configure a compatible Gradle 8.7 installation in Android Studio before syncing.
 
-- Voice Commands: Interact with DeepDive using speech.
-- AI Integration: Supports Groq and Google Gemini models.
-- Smart Command Processing: Converts natural-language instructions into executable actions.
-- Accessibility Integration: Performs supported device interactions using Android Accessibility Services.
-- Floating Overlay: Provides an accessible assistant interface while using other apps.
-- Custom API Keys: Configure your own AI API keys.
+## Build and run
 
-⚙️ How It Works
+1. Clone this repository and open its root directory in Android Studio.
+2. Configure Gradle 8.7 and JDK 17, then sync the project.
+3. Connect an Android 8.0+ device or start an emulator and run the `app` configuration.
+4. In the app, configure your own provider key and grant only the permissions needed for the features you use.
 
-1. User gives a voice command.
-2. DeepDive converts speech into text.
-3. The configured AI model processes the instruction.
-4. DeepDive interprets the generated action.
-5. Android Accessibility Services perform supported interactions.
+## Privacy and permissions
 
-🧠 AI Models
+DeepDive requests accessibility and overlay capabilities to carry out supported device actions. AI requests are sent to the provider you configure. Avoid using the agent with sensitive content unless you are comfortable sharing the relevant request with that provider, and review the provider's terms and privacy policy.
 
-DeepDive supports AI integration through:
+## Project status
 
-- Groq – AI inference using supported models.
-- Google Gemini – AI-powered command understanding.
+The app version is **1.0.3** and the project is under development. The repository includes unit tests for command parsing and validation, agent-session behavior, greeting logic, and Groq response parsing.
 
-Users configure their own API keys.
+## Potential next steps
 
-🛠️ Technology Stack
+- Add the Gradle Wrapper to make local builds more reproducible.
+- Document supported actions and add a short, current demo for the end-to-end flow.
+- Expand automated coverage for provider errors and device-permission edge cases.
 
-- Language: Kotlin
-- Platform: Android
-- UI: Jetpack Compose
-- AI Integration: Groq API, Google Gemini API
-- Voice Input: Speech Recognition
-- Device Interaction: Android Accessibility Services
+## Feedback
 
-📱 Requirements
-
-- Android device
-- Internet connection for cloud AI features
-- Groq or Gemini API key
-- Required Android permissions
-- Accessibility Service enabled
-
-🔐 Privacy & Security
-
-- Users provide and configure their own API keys.
-- DeepDive does not operate with a shared developer API key.
-- Accessibility permission is required for device interactions.
-- AI requests are processed through the selected AI provider.
-
-Use API keys responsibly. Never share your API keys or commit them to public repositories.
-
-📦 Version
-
-Current Version: V1.0.3
-
-DeepDive is currently under development. Features and functionality may change with future updates.
-
-👨‍💻 Developer
-
-Developed by Glorzen Dev
-
-GitHub: "@girigabrelu" (https://github.com/girigabrelu)
-
-🐛 Feedback & Issues
-
-Found a bug or have a suggestion?
-
-"Report an Issue" (https://github.com/girigabrelu/DeepDive/issues)
-
----
-
-DeepDive – Explore the possibilities of AI on Android.
+Please report bugs or suggestions through [GitHub Issues](https://github.com/girigabrelu/DeepDive/issues).
