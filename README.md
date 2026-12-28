@@ -6,6 +6,8 @@
 
 DeepDive is an Android voice-assistant prototype that turns spoken natural-language requests into supported device actions. It combines AI-provider integrations with Android Accessibility Services; actions depend on the app's current supported-action implementation and the permissions granted by the user.
 
+![DeepDive app preview](https://github.com/user-attachments/assets/1f67b4c2-0a48-4126-b398-72745bf981b4)
+
 ## Features
 
 - Voice input for natural-language commands.
